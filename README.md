@@ -1,100 +1,97 @@
 # ⚓ Amiral Battı (Taktiksel Deniz Savaşı)
 
-Modern web teknolojileriyle geliştirilmiş, stratejik **Mana Sistemi** ve **Özel Yetenekler** (Bomba, Radar, Nükleer) içeren interaktif Amiral Battı oyunu.
+Flutter ile geliştirilmiş; stratejik **Mana Sistemi**, **6 Özel Yetenek**, **Gemi Pasifleri**, **Doğal Engelli Harita Temaları** ve **Yerel 2 Oyunculu (Hotseat)** desteği sunan çok platformlu Amiral Battı oyunu.
 
 ---
 
 ## 🌟 Öne Çıkan Özellikler
 
-- **🎮 İki Farklı Oyun Modu**:
-  - **🤖 Bota Karşı (Tek Oyunculu)**: Taktiksel yapay zekaya karşı tek başınıza mücadele edin.
-  - **👥 Aynı Cihazda Sırayla (2 Oyuncu / Hotseat Pass & Play)**: Arkadaşınızla tek bir ekranda (bilgisayar veya tablet/telefon) yan yana sırayla oynayın.
-  - **🔒 Akıllı Gizlilik Perdesi**: 2 oyunculu modda sıra veya hazırlık devirlerinde ekran otomatik olarak kararır, böylece rakibiniz gemi yerleşiminizi ve gizli taktiklerinizi göremez.
+- **🎮 Oyun Modları**:
+  - **🤖 Bota Karşı (Tek Oyunculu)**: Taktiksel yapay zekaya karşı mücadele.
+  - **👥 Aynı Cihazda Sırayla (Local PvP / Hotseat)**: Tek cihazda sırayla 2 oyunculu maç ve akıllı gizlilik perdesi.
 
-- **🗺️ Değiştirilebilir Harita Boyutu (Map Scaling)**:
-  - **8×8 Hızlı**: Kompakt ve seri çatışmalar için hızlı harita boyutu.
-  - **10×10 Standart**: Klasik amiral battı taktiksel oyun tahtası.
-  - **12×12 Epik**: Geniş deniz sahası, derin strateji ve uzun soluklu mücadele.
-  - Oyun mod modalından veya tersane panelindeki hap butonlardan tek tıkla dinamik değişim.
-  - Koordinat harfleri/rakamları ve CSS ızgara sistemi seçilen boyuta anında uyum sağlar.
+- **🗺️ Harita Boyutları & Temalar**:
+  - **Boyutlar**: `8×8 Hızlı`, `10×10 Standart`, `12×12 Epik`.
+  - **Temalar**: 🌊 Açık Okyanus, 🧊 Kutup & Buzullar, 🏝️ Takımada, 🪨 Fırtınalı Kayalıklar (çözülebilirlik garantili engel üretimi).
 
-- **🏝️ Harita Temaları & Doğal Engeller (Kara, Buzul, Resifler)**:
-  - **🌊 Açık Okyanus**: Engelsiz açık sular, saf klasik taktik savaşı.
-  - **🧊 Kutup & Buzullar**: Geçit vermeyen yüzen buz kütleleri ve buz dağları.
-  - **🏝️ Takımada**: Tropik kara parçaları, adacıklar ve korunaklı koylar.
-  - **🪨 Fırtınalı Kayalıklar**: Sarp kayalıklar, sığ resifler ve dar boğazlar.
-  - **🤖 Önemli Maçlarda Zorunlu Rastgelelik**: Bota karşı rekabetçi maçlarda tema zorunlu rastgele belirlenir; arkadaşlara karşı özel maçlarda tema dilediğiniz gibi seçilebilir.
-  - **⚖️ Kusursuz Simetri & Şeffaflık**: Engeller her iki oyuncunun hem radar hem savunma ızgarasında her zaman görünür.
-  - **🛡️ Haksız Ceza Yok**: Doğal engellere tıklamak atış sırasını veya manayı tüketmez; oyuncuyu uyarıp hakkını korur.
-  - **⚓ Çözülebilirlik Garantisi**: Engel üretim algoritması tüm filonun sorunsuz yerleşebileceğini matematiksel olarak garanti eder.
+- **🚢 Donanma & Gemi Pasifleri**:
+  - **Uçak Gemisi (5)** — *Son Direniş Zırhı*: Filoda ≤3 canlı gemi kaldığında her bloğu 2 vuruşa dayanır.
+  - **Kruvazör (4)** — *Ayna Gövde*: Vurulan parçası rakip koordinata anında misilleme ateşi açar.
+  - **Muhrip (3)** — *Hayalet Kamuflaj*: Battığında düşmana bildirim vermez, enkazı gizli kalır.
+  - **Denizaltı (3)** — *Derin Dalış*: 3×3 Bomba alan hasarından etkilenmez.
+  - **Devriye Botu (2)** — *Dinamik Devriye*: Her tur rotası boyunca 1 kare kayar; ilk isabette motoru kilitlenir.
+  - **L-Hücumbot (4, L-Şekilli)** — *Zincirleme İnfilak*: Batırıldığında komşu karelere şarapnel hasarı verir.
 
-- **🛠️ İnteraktif Donanma Konuşlandırma (Tersane)**:
-  - Gemileri tek tek seçerek tahtaya yerleştirme veya konumlarını değiştirme.
-  - Yatay ve dikey yerleştirme için tek tık ve klavye kısayolu (**`R`** tuşu).
-  - Anlık yeşil/kırmızı gölge önizlemesi ile hatasız yerleşim.
-  - Hızlı başlangıç için **`🎲 Rastgele`** ve **`🗑️ Temizle`** butonları.
-  - Özel **L-Hücumbot** ve klasik gemi tasarımları.
+- **💧 Mana Sistemi & 6 Taktiksel Yetenek**:
+  - **💣 Bomba (4 Mana, `1`)**: 3×3 alanda yaylım ateşi.
+  - **📡 Radar (2 Mana, `2`)**: 3×3 alanı hasarsız tarar.
+  - **☢️ Nükleer (6 Mana, `3`)**: İsabet ettiği gemiyi tek atışta batırır.
+  - **🧭 Enkaz Keşfi (3 Mana, `4`)**: Batmış gemi enkazı merkezli 5×5 alanı tarar.
+  - **🛡️ EMP Kalkan (3 Mana, `5`)**: Kendi filonda 2×2 alanı korur; isabeti engeller ve rakipten 2 Mana çalar.
+  - **🔄 Taktiksel Manevra (4 Mana, `6`)**: Hasarsız bir gemini rotasında 1 kare kaydırır.
+  - **⚡ Overcharge (Aşırı Yük)**: Art arda 3 isabet sonrası 4. atışta `+` desenli alan patlaması.
 
-- **💧 Mana Gücü & Taktiksel Yetenekler**:
-  - **📡 Radar (2 Mana)**: 3×3 alandaki gemi parçalarını hasar vermeden tespit eder ve yeşil neon radar sinyaliyle işaretler.
-  - **💣 Bomba (4 Mana)**: 3×3 alandaki tüm karelere yaylım ateşi açarak toplu hasar verir.
-  - **☢️ Nükleer (6 Mana)**: Hedeflenen koordinatta gemi varsa, boyutu ne olursa olsun tüm gemiyi tek atışta anında batırır.
-  - **⚡ +2 Mana Şarj Butonu**: Test ve taktiksel şarj için hızlı doldurma.
-
-- **⌨️ Pratik Klavye Kısayolları**:
-  - `1`: Bomba Seçimi
-  - `2`: Radar Seçimi
-  - `3`: Nükleer Seçimi
-  - `Escape` veya `Sağ Tık`: Yetenek İptali
-  - `R`: Gemi Döndürme (Hazırlık aşamasında)
-
-- **🛡️ Oyun İçi Mod Koruması & Çıkış Sistemi**:
-  - Devam eden bir savaş sırasında yanlışlıkla mod değiştirilmesini engelleyen akıllı onay penceresi (`⚠️ Savaş Devam Ediyor`).
-  - İstendiğinde savaşı sıfırlayıp güvenle çıkmak için başlıktaki özel **`🏳️ Çıkış / Sıfırla`** butonu.
-
-- **📱 Mobil ve Yerel Ağ (Wi-Fi) Uyumluluğu**:
-  - Sunucu başlatıldığında bilgisayarın yerel ağ IP adresini otomatik algılar (Örn: `http://192.168.1.XX:3000`).
-  - Aynı Wi-Fi'a bağlı telefon ve tabletlerden hiçbir ek ayar gerekmeden oyuna anında bağlanıp arkadaşlarla canlı oynanabilir.
-  - Mobil cihazlarda dokunmatik dostu yerleşim, parmak erişimi için optimize edilmiş hızlı hazırlık çubuğu (`🔄 Döndür`, `🎲 Rastgele`, `⚔️ Savaş`) ve otomatik sekme geçişleri (`100dvh`).
-
-- **🖥️ Responsive & Modern Arayüz**:
-  - Kaydırma (scroll) gerektirmeyen, ekrana tam oturan viewport yerleşimi.
-  - Web Audio API ile tamamen prosedürel ses efektleri (tıklama, top atışı, isabet, ıska, radar sinyali, nükleer patlama).
-  - Masaüstü ve mobil ekranlara uyumlu sekme ve HUD sistemi.
+- **📓 Kareli Defter Arayüzü & 4 Ekran**:
+  - **Ana Menü (Defter Kapağı)**, **Savaş & Kurulum Ekranı**, **📓 Seyir Defteri (Skor & Maç Geçmişi)** ve **📖 Kaptan El Kitabı (Gemiler, Yetenekler & Kurallar)**.
+  - Prosedürel kurşun kalemle gemi karalama animasyonu (`CustomPainter`), kırmızı kalemle isabet çizimi ve Türkçe destekli el yazısı tipografisi (`Caveat` & `Patrick Hand`).
+  - **💾 Gömülü SQLite Veritabanı (`sqflite` + `sqflite_common_ffi`)**: Her biten maç otomatik olarak yerel `battleship_logbook.db` dosyasına kaydedilir (Docker, sunucu veya internet bağlantısı gerektirmez; Web'de bellek içi yedek katman devreye girer).
+  - Masaüstü (Windows / Web) 3 panelli düzen, mobil (Android / iOS) 3 sekmeli düzen, klavye kısayolları (`1`–`6`, `R`, `Esc`) ve `audioplayers` ile prosedürel ses efektleri.
 
 ---
 
-## 🚀 Kurulum ve Çalıştırma
+## 📁 Proje Yapısı
 
-Projeyi yerel ortamınızda çalıştırmak için:
-
-```bash
-# Bağımlılıkları yükleyin
-npm install
-
-# Yerel sunucuyu başlatın
-npm start
+```text
+lib/
+├── main.dart                     # Uygulama giriş noktası
+├── core/
+│   ├── constants.dart            # Harita boyutları, temalar, yetenekler, filo şablonları
+│   ├── ship.dart                 # Gemi modeli, koordinat üretimi ve pasif durumları
+│   ├── board.dart                # Tahta kuralları, atış/alan çözümleme ve devriye hareketi
+│   ├── terrain_generator.dart    # Çözülebilirlik garantili engel üretici
+│   └── game_engine.dart          # Tur akışı, mana, kombo (Overcharge), AI ve yetenek motoru
+├── data/
+│   ├── match_record.dart             # Maç kaydı ve özet istatistik (MatchStats) modelleri
+│   └── match_history_repository.dart # Gömülü SQLite (sqflite/FFI) + Web bellek içi yedek deposu
+├── services/
+│   └── sound_manager.dart            # Prosedürel ses efektleri yöneticisi
+├── view_models/
+│   └── game_view_model.dart          # UI durumu, hotseat akışı ve otomatik maç kaydı
+└── ui/
+    ├── theme/notebook_theme.dart     # Kareli defter renk paleti ve el yazısı tipografisi
+    ├── painters/                     # Kareli kağıt, kurşun kalem ve el çizimi karalama painter'ları
+    ├── screens/                      # battleship_screen, logbook_screen, handbook_screen
+    └── widgets/                      # header_bar, hud_bar, modals, pencil_draw_overlay, shot_stroke_overlay, tactical_grid ...
 ```
 
-Terminalde beliren bağlantıları kullanarak oyuna erişin:
-- **💻 Bilgisayarda Oynamak İçin**: `http://localhost:3000`
-- **📱 Telefondan / Arkadaşlarla Oynamak İçin**: `http://<LAN_IP>:3000` (Aynı Wi-Fi ağına bağlı olunmalıdır)
-
 ---
 
-## 🧪 Testleri Çalıştırma
+## 🚀 Kurulum ve Başka Bir Cihazda Çalıştırma (Sunum Hazırlığı)
 
-Tüm birim ve akış testlerini çalıştırmak için:
+Ön koşul: Flutter SDK (`>= 3.13.5` Dart SDK). **Docker, harici veritabanı sunucusu veya internet bağlantısı gerekmez** — SQLite veritabanı (`battleship_logbook.db`) uygulama ilk açıldığında cihazda otomatik oluşturulur.
 
 ```bash
-npm test
+# 1. Repoyu klonlayın ve klasöre girin
+git clone https://github.com/HsHappy/Battleship.git
+cd Battleship
+
+# 2. Bağımlılıkları yükleyin
+flutter pub get
+
+# 3. Uygulamayı çalıştırın (Windows, macOS, Linux, Android, iOS veya Chrome)
+flutter run
 ```
 
-Test kapsamı:
-- Donanma kuralları ve çakışma kontrolleri
-- İsabet, ıska ve sıra takip kuralları
-- Mana yenilenmesi ve yetenek tüketimleri
-- Radar, Bomba ve Nükleer yeteneklerinin tüm senaryoları
-- 2 Oyunculu (Hotseat / Local PvP) hazırlık, sıra devri ve zafer akışları
+> **Windows Notu:** Windows'ta masaüstü eklentileri için geliştirici modu (symlink desteği) kapalıysa Ayarlar → Geliştiriciler için (`start ms-settings:developers`) üzerinden Geliştirici Modunu bir kez açmanız yeterlidir.
 
 ---
+
+## 🧪 Analiz ve Testler
+
+```bash
+# Statik kod analizi
+flutter analyze
+
+# Birim ve widget testleri
+flutter test
+```

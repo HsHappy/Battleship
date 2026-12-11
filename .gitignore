@@ -1,16 +1,53 @@
-# Dependencies
-node_modules/
-
-# Test & Debug artifacts
-scratch/
+# Miscellaneous
+*.class
 *.log
-
-# OS & Editor files
+*.pyc
+*.swp
 .DS_Store
 Thumbs.db
-.vscode/
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ / IDE / Editor
+*.iml
+*.ipr
+*.iws
 .idea/
+.vscode/
 
-# Agent configurations
+# Flutter / Dart / Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+
+# Symbolication / Obfuscation
+app.*.symbols
+app.*.map.json
+
+# Android Studio / Gradle
+/android/app/debug
+/android/app/profile
+/android/app/release
+/android/.gradle/
+/android/local.properties
+
+# Windows / Linux / macOS generated files
+/windows/flutter/ephemeral/
+/linux/flutter/ephemeral/
+/macos/Flutter/ephemeral/
+
+# Agent & Knowledge Graph outputs
 .agents/
-
+graphify-out/
+scratch/
+docs/superpowers/
