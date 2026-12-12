@@ -298,6 +298,19 @@ class _TacticalBoardPanelState extends State<TacticalBoardPanel> {
                                                                   .id,
                                                               cellToShipId:
                                                                   cellToShipId,
+                                                              shotsCount: board
+                                                                  .shots.length,
+                                                              scansCount: board
+                                                                  .radarScans
+                                                                  .length,
+                                                              shieldsCount:
+                                                                  board
+                                                                      .shield
+                                                                      .length,
+                                                              shipsSignature:
+                                                                  cellToShipId
+                                                                      .keys
+                                                                      .join(','),
                                                               hiddenShotKeys:
                                                                   hiddenShotKeys,
                                                               validPreview:
@@ -500,26 +513,32 @@ class _TacticalBoardPanelState extends State<TacticalBoardPanel> {
             ),
           ),
           Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'SİS PERDESİ',
-                  style: NotebookTypography.displayTitle(
-                    size: 28,
-                    color: NotebookColors.inkGraphite,
-                  ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 220),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'SİS PERDESİ',
+                      style: NotebookTypography.displayTitle(
+                        size: 28,
+                        color: NotebookColors.inkGraphite,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Donanmanı çizip savaşı başlat',
+                      textAlign: TextAlign.center,
+                      style: NotebookTypography.body(
+                        size: 14,
+                        color: NotebookColors.inkMuted,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  'Donanmanı çizip savaşı başlat',
-                  textAlign: TextAlign.center,
-                  style: NotebookTypography.body(
-                    size: 14,
-                    color: NotebookColors.inkMuted,
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ],
@@ -536,6 +555,10 @@ class _NotebookBoardGridPainter extends CustomPainter {
   final bool isDefenseFleet;
   final String themeId;
   final Map<String, String> cellToShipId;
+  final int shotsCount;
+  final int scansCount;
+  final int shieldsCount;
+  final String shipsSignature;
   final Set<String> hiddenShotKeys;
   final Set<String> validPreview;
   final Set<String> invalidPreview;
@@ -550,6 +573,10 @@ class _NotebookBoardGridPainter extends CustomPainter {
     required this.isDefenseFleet,
     required this.themeId,
     required this.cellToShipId,
+    required this.shotsCount,
+    required this.scansCount,
+    required this.shieldsCount,
+    required this.shipsSignature,
     required this.hiddenShotKeys,
     required this.validPreview,
     required this.invalidPreview,
@@ -569,6 +596,18 @@ class _NotebookBoardGridPainter extends CustomPainter {
     final cellH = size.height / n;
     final cellSize = Size(cellW, cellH);
 
+    // 1. Draw the entire N×N blue graph grid in 2*(N+1) lines (instead of N*N drawRects)
+    final gridPaint = Paint()
+      ..color = NotebookColors.gridLine.withValues(alpha: 0.72)
+      ..strokeWidth = 0.9;
+    for (int i = 0; i <= n; i++) {
+      final x = i * cellW;
+      final y = i * cellH;
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), gridPaint);
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
+    }
+
+    // 2. Only invoke NotebookCellPainter for cells that actually have content or preview
     for (int r = 0; r < n; r++) {
       for (int c = 0; c < n; c++) {
         final key = '$r,$c';
@@ -576,6 +615,29 @@ class _NotebookBoardGridPainter extends CustomPainter {
         final hasShip = shipId != null;
         final rawShot = board.shots[key];
         final visibleShot = hiddenShotKeys.contains(key) ? null : rawShot;
+        final scan = board.radarScans[key];
+        final isObstacle = board.isObstacle(r, c);
+        final isShielded = isDefenseFleet && board.isShielded(r, c);
+        final isValid = validPreview.contains(key);
+        final isInvalid = invalidPreview.contains(key);
+        final isLane = lanePreview.contains(key);
+        final defType =
+            defensePreviewCells.contains(key) ? defensePreviewType : null;
+        final tgtType =
+            targetPreviewCells.contains(key) ? targetPreviewType : null;
+
+        if (!hasShip &&
+            visibleShot == null &&
+            scan == null &&
+            !isObstacle &&
+            !isShielded &&
+            !isValid &&
+            !isInvalid &&
+            !isLane &&
+            defType == null &&
+            tgtType == null) {
+          continue;
+        }
 
         final painter = NotebookCellPainter(
           row: r,
@@ -586,17 +648,15 @@ class _NotebookBoardGridPainter extends CustomPainter {
           sameShipLeft: hasShip && cellToShipId['$r,${c - 1}'] == shipId,
           sameShipRight: hasShip && cellToShipId['$r,${c + 1}'] == shipId,
           shot: visibleShot,
-          scan: board.radarScans[key],
-          isObstacle: board.isObstacle(r, c),
+          scan: scan,
+          isObstacle: isObstacle,
           themeId: themeId,
-          isShielded: isDefenseFleet && board.isShielded(r, c),
-          isPlacementValid: validPreview.contains(key),
-          isPlacementInvalid: invalidPreview.contains(key),
-          isLanePreview: lanePreview.contains(key),
-          defensePreviewType:
-              defensePreviewCells.contains(key) ? defensePreviewType : null,
-          targetPreviewType:
-              targetPreviewCells.contains(key) ? targetPreviewType : null,
+          isShielded: isShielded,
+          isPlacementValid: isValid,
+          isPlacementInvalid: isInvalid,
+          isLanePreview: isLane,
+          defensePreviewType: defType,
+          targetPreviewType: tgtType,
         );
 
         canvas.save();
@@ -608,5 +668,31 @@ class _NotebookBoardGridPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _NotebookBoardGridPainter old) => true;
+  bool shouldRepaint(covariant _NotebookBoardGridPainter old) {
+    return board != old.board ||
+        isDefenseFleet != old.isDefenseFleet ||
+        themeId != old.themeId ||
+        shotsCount != old.shotsCount ||
+        scansCount != old.scansCount ||
+        shieldsCount != old.shieldsCount ||
+        shipsSignature != old.shipsSignature ||
+        hiddenShotKeys.length != old.hiddenShotKeys.length ||
+        !_sameSet(hiddenShotKeys, old.hiddenShotKeys) ||
+        !_sameSet(validPreview, old.validPreview) ||
+        !_sameSet(invalidPreview, old.invalidPreview) ||
+        !_sameSet(lanePreview, old.lanePreview) ||
+        defensePreviewType != old.defensePreviewType ||
+        !_sameSet(defensePreviewCells, old.defensePreviewCells) ||
+        targetPreviewType != old.targetPreviewType ||
+        !_sameSet(targetPreviewCells, old.targetPreviewCells);
+  }
+
+  static bool _sameSet(Set<String> a, Set<String> b) {
+    if (identical(a, b)) return true;
+    if (a.length != b.length) return false;
+    for (final v in a) {
+      if (!b.contains(v)) return false;
+    }
+    return true;
+  }
 }

@@ -167,13 +167,12 @@ ThemeData buildNotebookTheme() {
   );
 }
 
-/// Shared 3D left-spine notebook page-turn transition widget.
-/// Hinges on [Alignment.centerLeft] (the notebook spine) with subtle perspective
-/// so the right edge lifts toward the viewer like a real turning paper sheet,
-/// accompanied by a soft spine crease shadow.
+/// Lightweight cached 3D notebook page-turn transition.
 ///
-/// Performance-optimized: avoids full-screen `Opacity` saveLayers and caches
-/// the child behind a [RepaintBoundary] so the GPU transforms a single texture.
+/// Caches the entire opaque graph-paper sheet once inside a single
+/// [RepaintBoundary] passed as [AnimatedBuilder.child], then applies a gentle
+/// left-spine perspective turn (~43°) + subtle horizontal glide so it feels
+/// like turning a real notebook sheet while staying fast on Flutter Web.
 class NotebookPageTurnTransition extends StatelessWidget {
   final Animation<double> animation;
   final Widget child;
@@ -190,7 +189,7 @@ class NotebookPageTurnTransition extends StatelessWidget {
     return NotebookPageTurnTransition(
       animation: animation,
       stayFlatOnReverse: true,
-      child: RepaintBoundary(child: child),
+      child: child,
     );
   }
 
@@ -200,21 +199,42 @@ class NotebookPageTurnTransition extends StatelessWidget {
       return child;
     }
 
+    // Build & cache the opaque paper sheet ONCE (never rebuilt per animation frame)
+    final cachedSheet = RepaintBoundary(
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          color: NotebookColors.paperBase,
+          boxShadow: [
+            BoxShadow(
+              color: Color(0x382B3440),
+              blurRadius: 16,
+              offset: Offset(-5, 0),
+            ),
+          ],
+        ),
+        child: Stack(
+          fit: StackFit.passthrough,
+          children: [
+            const Positioned.fill(
+              child: NotebookPaperBackground(child: SizedBox.expand()),
+            ),
+            child,
+          ],
+        ),
+      ),
+    );
+
     return AnimatedBuilder(
       animation: animation,
-      child: child,
-      builder: (context, cachedChild) {
-        final raw = animation.value.clamp(0.0, 1.0);
-
-        // In AnimatedSwitcher, keep the outgoing page flat underneath so only
-        // the incoming page performs the 3D turn (prevents dual full-screen
-        // 3D transforms from competing on the same frame).
+      child: cachedSheet,
+      builder: (context, sheet) {
         if (stayFlatOnReverse && animation.status == AnimationStatus.reverse) {
-          return cachedChild!;
+          return sheet!;
         }
 
+        final raw = animation.value.clamp(0.0, 1.0);
         if (raw >= 0.999) {
-          return cachedChild!;
+          return sheet!;
         }
         if (raw <= 0.001) {
           return const SizedBox.shrink();
@@ -224,64 +244,30 @@ class NotebookPageTurnTransition extends StatelessWidget {
             ? Curves.easeInCubic.transform(raw)
             : Curves.easeOutCubic.transform(raw);
 
-        // Lift angle around the left spine (0 rad when flat, ~76° when lifted)
-        final angle = (1.0 - t) * (math.pi * 0.42);
-        final shadowAlpha = (1.0 - t) * 0.22;
-
+        final inv = 1.0 - t;
+        final angle = inv * (math.pi * 0.24); // ~43° gentle left-spine lift
         final matrix = Matrix4.identity()
-          ..setEntry(3, 2, 0.0011)
+          ..setEntry(3, 2, 0.00075)
+          ..translateByDouble(inv * 44.0, 0.0, 0.0, 1.0)
           ..rotateY(angle);
 
         return Transform(
           alignment: Alignment.centerLeft,
           transform: matrix,
-          child: Stack(
-            fit: StackFit.passthrough,
-            children: [
-              cachedChild!,
-              if (shadowAlpha > 0.005)
-                Positioned.fill(
-                  child: IgnorePointer(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.centerLeft,
-                          end: Alignment.centerRight,
-                          colors: [
-                            NotebookColors.inkGraphite
-                                .withValues(alpha: shadowAlpha * 1.15),
-                            NotebookColors.inkGraphite
-                                .withValues(alpha: shadowAlpha * 0.35),
-                            Colors.transparent,
-                          ],
-                          stops: const [0.0, 0.28, 1.0],
-                        ),
-                        border: Border(
-                          right: BorderSide(
-                            color: NotebookColors.inkGraphite
-                                .withValues(alpha: shadowAlpha * 0.9),
-                            width: 1.5,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
+          child: sheet,
         );
       },
     );
   }
 }
 
-/// 3D notebook page-turn route transition for pushing/popping secondary screens
-/// (LogbookScreen, HandbookScreen) with GPU-cached [RepaintBoundary] frames.
+/// GPU-accelerated notebook sheet-turn route transition for secondary screens
+/// (LogbookScreen, HandbookScreen).
 class NotebookPageRoute<T> extends PageRouteBuilder<T> {
   NotebookPageRoute({required WidgetBuilder builder})
       : super(
-          transitionDuration: const Duration(milliseconds: 320),
-          reverseTransitionDuration: const Duration(milliseconds: 260),
+          transitionDuration: const Duration(milliseconds: 300),
+          reverseTransitionDuration: const Duration(milliseconds: 240),
           pageBuilder: (context, animation, secondaryAnimation) =>
               RepaintBoundary(child: builder(context)),
           transitionsBuilder: (context, animation, secondaryAnimation, child) {
